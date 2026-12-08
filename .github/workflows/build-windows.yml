@@ -1,0 +1,40 @@
+
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: دریافت فایل‌ها
+        uses: actions/checkout@v4
+
+      - name: نصب Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: باز کردن سورس برنامه
+        shell: pwsh
+        run: Expand-Archive -LiteralPath "mosabeqeh-arabi9-source.zip" -DestinationPath "source" -Force
+
+      - name: نصب وابستگی‌ها
+        working-directory: source/mosabeqeh-arabi9
+        run: npm install --no-audit --no-fund
+
+      - name: ساخت فایل نصب و نسخه قابل حمل
+        working-directory: source/mosabeqeh-arabi9
+        run: npm run dist:win
+
+      - name: آماده‌سازی فایل‌های خروجی برای دریافت
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mosabeqe-Arabi9-Windows
+          path: source/mosabeqeh-arabi9/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
